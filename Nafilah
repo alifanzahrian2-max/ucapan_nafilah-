@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Ucapan Ulang Tahun 🎂</title>
+  <style>
+    :root{
+      --bg:#fff9f1;
+      --ink:#2b2a29;
+      --muted:#6f6a63;
+      --accent:#ff7aa2;
+      --accent2:#7ad1ff;
+      --card:#ffffff;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial}
+    .wrap{min-height:100svh;display:grid;place-items:center;padding:24px}
+    .card{
+      width:min(960px,100%);
+      background:var(--card);
+      border-radius:22px;
+      box-shadow:0 24px 60px rgba(0,0,0,.08);
+      overflow:hidden;
+      position:relative;
+    }
+    .hero{
+      position:relative;
+      aspect-ratio:16/9;
+      background:#f6f2ea;
+      display:grid;place-items:center;
+    }
+    .hero img{width:100%;height:100%;object-fit:cover}
+    .badge{
+      position:absolute;top:16px;left:16px;
+      background:rgba(255,255,255,.85);
+      padding:8px 12px;border-radius:999px;font-weight:700
+    }
+    .content{padding:28px 22px 32px;display:grid;gap:14px}
+    h1{margin:0;font-size:clamp(28px,3.4vw,46px);line-height:1.1}
+    .subtitle{color:var(--muted);margin-top:-6px}
+    .msg{font-size:clamp(16px,2.2vw,18px);line-height:1.7}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+    .btn{
+      appearance:none;border:0;border-radius:12px;padding:12px 14px;
+      font-weight:700;cursor:pointer;background:var(--ink);color:#fff;
+      box-shadow:0 10px 24px rgba(0,0,0,.12);display:inline-flex;align-items:center;gap:10px
+    }
+    .btn.secondary{background:var(--accent)}
+    .btn.ghost{background:#fff;color:var(--ink);border:1px solid #e9e5df}
+    footer{padding:16px;text-align:center;color:var(--muted);font-size:12px}
+    #confetti{position:fixed;inset:0;pointer-events:none}
+    @media print {.toolbar{display:none} .wrap{padding:0} .card{box-shadow:none}}
+  </style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<div class="wrap">
+  <article class="card">
+    <div class="hero">
+      <img id="foto" alt="Balon ulang tahun">
+      <span class="badge">Happy Birthday 🎉</span>
+    </div>
+
+    <div class="content">
+      <h1>Selamat Ulang Tahun, <span id="nama">Nafilah Puspitasari</span>! 🎂</h1>
+      <p class="subtitle">Semoga hari ini penuh tawa, cinta, dan kejutan manis.</p>
+
+      <div id="pesan" class="msg">
+        Panjang umur dan sehat selalu. Semoga setiap langkahmu dipenuhi kebahagiaan, rezeki yang baik, dan orang-orang yang menyayangimu. 🎁✨
+      </div>
+
+      <div class="toolbar">
+        <label class="btn secondary" for="fileFoto">📷 Ganti Foto</label>
+        <input id="fileFoto" type="file" accept="image/*" style="display:none">
+        <button class="btn" id="tembak">🎊 Tembakkan Konfeti</button>
+        <button class="btn ghost" id="printBtn">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+
+    <footer>Buatan dengan ❤️ — Happy Birthday Nafilah!</footer>
+  </article>
+</div>
+
+<script>
+/* Gambar default balon */
+const defaultSVG = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900"><rect width="100%" height="100%" fill="#fff9f1"/><ellipse cx="400" cy="300" rx="120" ry="150" fill="#ff7aa2"/><ellipse cx="800" cy="320" rx="130" ry="170" fill="#7ad1ff"/><ellipse cx="1200" cy="300" rx="115" ry="150" fill="#ffd36e"/></svg>')}`;
+document.getElementById('foto').src = defaultSVG;
+
+/* Ganti foto */
+const fileInput = document.getElementById('fileFoto');
+fileInput.addEventListener('change', (e)=>{
+  const f = e.target.files[0];
+  if(!f) return;
+  const url = URL.createObjectURL(f);
+  document.getElementById('foto').src = url;
+});
+
+/* Konfeti sederhana */
+const c = document.getElementById('confetti');
+const ctx = c.getContext('2d');
+let W, H, pieces = [];
+function size(){W=c.width=innerWidth;H=c.height=innerHeight;}
+addEventListener('resize',size);size();
+function blast(n=150){
+  for(let i=0;i<n;i++){
+    pieces.push({x:W/2,y:H/4,vx:(Math.random()-0.5)*8,vy:Math.random()*-7-2,g:0.15+Math.random()*0.1,s:4+Math.random()*6,r:Math.random()*Math.PI,cr:['#ff7aa2','#7ad1ff','#ffd36e'][Math.floor(Math.random()*3)]});
+  }
+}
+function tick(){
+  ctx.clearRect(0,0,W,H);
+  pieces.forEach(p=>{
+    p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.r+=0.05;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);
+    ctx.fillStyle=p.cr;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s);
+    ctx.restore();
+  });
+  pieces=pieces.filter(p=>p.y<H+20);
+  requestAnimationFrame(tick);
+}
+tick();
+document.getElementById('tembak').addEventListener('click',()=>blast(200));
+
+/* Cetak / Simpan PDF */
+document.getElementById('printBtn').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>
